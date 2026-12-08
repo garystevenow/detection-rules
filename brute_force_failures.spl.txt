@@ -1,0 +1,7 @@
+index=attack sourcetype=password_spray_events
+| rex "<EventID>(?<EventCode>\d+)</EventID>"
+| rex "Name='TargetUserName'>(?<TargetUserName>[^<]*)<"
+| rex "Name='WorkstationName'>(?<workstation>[^<]*)<"
+| where EventCode=4625
+| stats count AS fails dc(workstation) AS sources BY TargetUserName
+| where fails>=5
